@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Key Family - Sävellajien Sointuperheet</title>
+    <meta name="theme-color" content="#764ba2">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Key Family</h1>
+            <p class="subtitle">Sävellajien sointuperheet, rinnakkais- ja sukulais&shy;sävellajit</p>
+        </header>
+        <div class="search-section">
+            <label class="search-label" for="keySelect">Valitse sävellaji:</label>
+            <select id="keySelect" onchange="updateDisplay()">
+                <option value="">-- Valitse sävellaji --</option>
+            </select>
+
+            <div class="checks-container">
+                <label class="custom-check">
+                    <input type="checkbox" id="harmonicCheck" onchange="updateDisplay()">
+                    Käytä harmonista mollia (Muuta v-aste duuriksi)
+                </label>
+                <label class="custom-check">
+                    <input type="checkbox" id="modulationCheck" onchange="toggleModOptions()">
+                    Näytä "Gear Change" modulaatio (Biisin lopun nousu)
+                </label>
+                <div id="modOptionsContainer" style="display: none; margin-left: 28px; flex-direction: column; gap: 6px;">
+                    <label class="custom-check mod-sub-check">
+                        <input type="checkbox" id="modHalfStep" checked onchange="updateDisplay()">
+                        Puoliaskel ylöspäin (0.5 askel)
+                    </label>
+                    <label class="custom-check mod-sub-check">
+                        <input type="checkbox" id="modWholeStep" onchange="updateDisplay()">
+                        Kokosävelaskel ylöspäin (1 askel)
+                    </label>
+                </div>
+            </div>
+            <button class="print-btn" onclick="window.print()">🖨️ Tulosta / Tallenna PDF:nä</button>
+        </div>
+
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <div class="key-card primary">
+                <div class="key-label">Valittu sävellaji</div>
+                <h2 class="key-title"><span id="mainKeyName">C Major</span></h2>
+                <div class="key-sig-wrap" id="mainKeySigWrap"></div>
+                <div class="chord-family"><div class="chord-row" id="mainChords"></div></div>
+            </div>
+            <div class="key-card parallel">
+                <div class="key-label"><span class="badge parallel-badge">Rinnakkaissävellaji</span></div>
+                <h2 class="key-title"><span id="parallelKeyName">C Minor</span></h2>
+                <div class="key-sig-wrap" id="parallelKeySigWrap"></div>
+                <div class="chord-family"><div class="chord-row" id="parallelChords"></div></div>
+            </div>
+            <div class="key-card relative">
+                <div class="key-label"><span class="badge relative-badge">Sukulaissävellaji</span></div>
+                <h2 class="key-title"><span id="relativeKeyName">A Minor</span></h2>
+                <div class="key-sig-wrap" id="relativeKeySigWrap"></div>
+                <div class="chord-family"><div class="chord-row" id="relativeChords"></div></div>
+            </div>
+            <div class="key-card modulation" id="modulationCard">
+                <div class="key-label"><span class="badge modulation-badge">Modulaatiosävellaji</span></div>
+                <h2 class="key-title"><span id="modulationCardName">-</span></h2>
+                <div class="key-sig-wrap" id="modulationKeySigWrap"></div>
+                <div class="chord-family"><div class="chord-row" id="modulationChords"></div></div>
+            </div>
+        </div>
+
+        <div class="modulation-section" id="modulationSection">
+            <h3>🚀 Biisin lopun modulaatio (Puoliaskel ylöspäin) &amp; paluu</h3>
+            <div class="mod-content">
+                <div class="mod-step">
+                    <span class="desc">Nykyinen sävellaji</span>
+                    <span class="big" id="modCurrentKey">F#m</span>
+                </div>
+                <div class="mod-arrow">➔</div>
+                <div class="mod-step" style="border: 2px solid white;">
+                    <span class="desc">SOITA TÄMÄ SILTASOINTU</span>
+                    <span class="big" id="modPivotChord">D</span>
+                    <span class="desc" id="modPivotNotes">D - F# - A</span>
+                </div>
+                <div class="mod-arrow">➔</div>
+                <div class="mod-step">
+                    <span class="desc">Uusi sävellaji</span>
+                    <span class="big" id="modTargetKey">Gm</span>
+                </div>
+            </div>
+            <div class="mod-divider">⬇ PALUU ALKUPERÄISEEN SÄVELLAJIIN ⬇</div>
+            <div class="mod-content">
+                <div class="mod-step">
+                    <span class="desc">Uusi sävellaji</span>
+                    <span class="big" id="modReturnStartKey">Gm</span>
+                </div>
+                <div class="mod-arrow">➔</div>
+                <div class="mod-step" style="border: 2px solid white;">
+                    <span class="desc">SOITA PALUUSOINTU (V-aste)</span>
+                    <span class="big" id="modReturnChord">C#</span>
+                    <span class="desc" id="modReturnNotes">C# - E# - G#</span>
+                </div>
+                <div class="mod-arrow">➔</div>
+                <div class="mod-step">
+                    <span class="desc">Alkuperäinen sävellaji</span>
+                    <span class="big" id="modReturnTargetKey">F#m</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="notes-legend">
+            <p>🎵 <span class="bold">Rinnakkainen:</span> Sama perussävel, eri moodi (C → Cm). Tarjoaa dramatiikkaa.</p>
+            <p>🎵 <span class="bold">Sukulainen:</span> Eri perussävel, täsmälleen samat nuotit (C → Am). Tarjoaa pehmeän siirtymän.</p>
+            <p>🚀 <span class="bold" style="color: #fca5a5;">Modulaatio:</span> "Disco-trick". Molleissa VI aste toimii uuden sävellajin V asteena.</p>
+            <p>↩️ <span class="bold" style="color: #fca5a5;">Paluu:</span> Soita alkuperäisen sävellajin V-aste (dominantti) ja ratkaise se I-asteeseen.</p>
+        </div>
+        <p class="info-text">Kokeile valita F# Minor ja laita molemmat rastit päälle!</p>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
