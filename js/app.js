@@ -110,20 +110,23 @@ function safeKey(key) {
    --------------------------------------------------------- */
 function renderKeySignature(container, key) {
     if (!container) return;
-    const sig = KEY_SIGNATURES[key];
-    if (!sig || sig.type === 'none' || sig.count === 0) {
-        container.innerHTML = '<span class="key-sig-empty">Ei etumerkkejä</span>';
-        return;
-    }
-
+    const sig      = KEY_SIGNATURES[key] || { type: 'none', count: 0 };
     const isSharp  = sig.type === 'sharp';
     const pos      = isSharp ? SHARP_POS : FLAT_POS;
-    const used     = Math.min(sig.count, 7);
-    const doubles  = Math.max(0, sig.count - 7);
+    const count    = sig.count || 0;
+    const used     = Math.min(count, 7);
+    const doubles  = Math.max(0, count - 7);
     const spacing  = 18;
     const width    = 12 + 7 * spacing + 8;
     const yForStep = function(step) { return 12 + (8 - step) * 4; };
-    const textAttr = 'font-family="serif" fill="#1f2937" text-anchor="middle"';
+    // "central" keskittää glyyfin laatikon viivalle/välille. ♭-merkin nuottipää
+    // (bowl) on laatikon keskikohtaa alempana, joten bemolleja nostetaan hieman.
+    const textAttr = 'font-family="serif" fill="#1f2937" text-anchor="middle" dominant-baseline="central"';
+    const flatLift = 3.5;
+    // Kaksoisylennys on hieman tavallista ♯-merkkiä pienempi (n. 1,5 viivaväliä).
+    const doubleSharpHalfW  = 4;
+    const doubleSharpHalfH  = 5.5;
+    const doubleSharpStroke = 1.8;
 
     let svg = '<svg viewBox="0 -4 ' + width + ' 60" preserveAspectRatio="xMinYMid meet" xmlns="http://www.w3.org/2000/svg">';
 
@@ -134,18 +137,20 @@ function renderKeySignature(container, key) {
     for (let i = 0; i < used; i++) {
         const x        = 12 + i * spacing;
         const yMid     = yForStep(pos[i]);
-        const y        = yMid + 5;
+        const y        = isSharp ? yMid : yMid - flatLift;
         const isDouble = i < doubles;
 
         if (isDouble && isSharp) {
-            // Kaksoisristi (x) piirretään viivoilla, ei fontin merkillä
-            svg += '<path d="M' + (x - 4) + ' ' + (yMid - 4) + ' L' + (x + 4) + ' ' + (yMid + 4) +
-                   ' M' + (x + 4) + ' ' + (yMid - 4) + ' L' + (x - 4) + ' ' + (yMid + 4) +
-                   '" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>';
+            // Kaksoisylennys (x) piirretään viivoilla, ei fontin merkillä
+            svg += '<path d="M' + (x - doubleSharpHalfW) + ' ' + (yMid - doubleSharpHalfH) +
+                   ' L' + (x + doubleSharpHalfW) + ' ' + (yMid + doubleSharpHalfH) +
+                   ' M' + (x + doubleSharpHalfW) + ' ' + (yMid - doubleSharpHalfH) +
+                   ' L' + (x - doubleSharpHalfW) + ' ' + (yMid + doubleSharpHalfH) +
+                   '" stroke="#1f2937" stroke-width="' + doubleSharpStroke + '" stroke-linecap="round"/>';
         } else if (isDouble) {
-            // Kaksoisbemolli (bb)
+            // Kaksoisalennus (bb)
             svg += '<text x="' + (x - 4) + '" y="' + y + '" font-size="20" ' + textAttr + '>♭</text>';
-            svg += '<text x="' + (x + 3) + '" y="' + y + '" font-size="20" ' + textAttr + '>♭</text>';
+            svg += '<text x="' + (x + 4) + '" y="' + y + '" font-size="20" ' + textAttr + '>♭</text>';
         } else {
             svg += '<text x="' + x + '" y="' + y + '" font-size="20" ' + textAttr + '>' + (isSharp ? '♯' : '♭') + '</text>';
         }
